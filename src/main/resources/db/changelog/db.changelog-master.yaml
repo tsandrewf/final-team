@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_schema_and_tables
+      author: me
+      changes:
+        - sqlFile:
+            path: 20260328_1007_create_schema_and_tables.sql
+            relativeToChangelogFile: true
+  - changeSet:
+      id: add_unique_title
+      author: me
+      changes:
+        - sqlFile:
+            path: 20260328_1159_add_unique_title.sql
+            relativeToChangelogFile: true
+  - changeSet:
+      id: team_user_to_team_foreign_constraint
+      author: me
+      changes:
+        - sqlFile:
+            path: 20260328_1449_team_user_to_team_foreign_constraint.sql
+            relativeToChangelogFile: true
+  - changeSet:
+      id: team_user_add_field_deleted_at
+      author: me
+      changes:
+        - sqlFile:
+            path: 20260328_1519_team_user_add_field_deleted_at.sql
+            relativeToChangelogFile: true

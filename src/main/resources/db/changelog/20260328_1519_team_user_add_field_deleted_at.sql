@@ -1,0 +1,1 @@
+ALTER TABLE final_team.team_user ADD COLUMN deleted_at TIMESTAMP;
