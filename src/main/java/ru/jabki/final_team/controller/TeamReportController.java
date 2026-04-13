@@ -7,9 +7,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.jabki.final_team.model.TeamPerformanceReport;
+import ru.jabki.final_team.model.TeamPerformanceReportRequest;
 import ru.jabki.final_team.model.TeamPerformanceReportResponse;
 import ru.jabki.final_team.service.TeamReportService;
+
+import java.time.LocalDate;
 
 @RestController
 @RequiredArgsConstructor
@@ -19,9 +21,9 @@ public class TeamReportController {
 
     private final TeamReportService teamReportService;
 
-    @GetMapping("/performance_report")
-    @Operation(summary = "Получить задачи команды")
-    public TeamPerformanceReportResponse getTeamPerformanceReportResponse(TeamPerformanceReport teamPerformanceReport) {
-        return teamReportService.getTeamPerformanceReportResponse(teamPerformanceReport);
+    @GetMapping("/{id}/performance_report")
+    @Operation(summary = "Получить отчет о работе команды за указанный промежуток")
+    public TeamPerformanceReportResponse getTeamPerformanceReportResponseNew(@PathVariable("id") Long id, LocalDate periodBeg, LocalDate periodEnd) {
+        return teamReportService.getTeamPerformanceReportResponse(new TeamPerformanceReportRequest(id, periodBeg, periodEnd));
     }
 }

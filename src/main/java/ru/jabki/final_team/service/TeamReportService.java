@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 import ru.jabki.final_team.exception.TeamByIdNotFoundException;
 import ru.jabki.final_team.model.Status;
-import ru.jabki.final_team.model.TeamPerformanceReport;
+import ru.jabki.final_team.model.TeamPerformanceReportRequest;
 import ru.jabki.final_team.model.TeamPerformanceReportResponse;
 import ru.jabki.final_team.model.TodoResponse;
 import ru.jabki.final_team.exception.BadRequestException;
@@ -32,42 +32,12 @@ public class TeamReportService {
     }
 
     @Transactional(readOnly = true)
-    public TeamPerformanceReportResponse getTeamPerformanceReportResponse(final TeamPerformanceReport teamPerformanceReport) {
+    public TeamPerformanceReportResponse getTeamPerformanceReportResponse(final TeamPerformanceReportRequest teamPerformanceReport) {
+        validate(teamPerformanceReport);
+
         Long teamId = teamPerformanceReport.getTeamId();
 
-        if (teamId == null) {
-            throw new BadRequestException("Не задан id команды");
-        }
-
-        if (teamPerformanceReport.getPeriodBeg().isAfter(teamPerformanceReport.getPeriodEnd())) {
-            throw new BadRequestException(String.format("Дата начала периода '%s' превышает дату окончания периода '%s'",
-                    teamPerformanceReport.getPeriodBeg(),
-                    teamPerformanceReport.getPeriodEnd()));
-        }
-
-        List<Long> teamUsers = teamService.getTeamUsers(teamId);
-
-        if (teamUsers == null || teamUsers.isEmpty()) {
-            throw new TeamByIdNotFoundException(teamId);
-        }
-
-        StringBuilder params = new StringBuilder();
-        for (Long userId: teamUsers) {
-            params.append(params.toString().isBlank() ? "?" : "&").append("userId=").append(userId.toString());
-        }
-
-        List<TodoResponse> todos;
-        if (params.toString().isBlank()) {
-            todos = new ArrayList<>();
-        } else {
-            todos = restClient
-                    .get()
-                    .uri("/api/v1/todo/listByUserIds/" + params)
-                    .header("Authorization", "Basic " + new String(Base64.getEncoder().encode((SecurityContextHolder.getContext().getAuthentication().getName() + ":").getBytes(StandardCharsets.US_ASCII))))
-                    .retrieve()
-                    .body(new ParameterizedTypeReference<>() {
-                    });
-        }
+        List<TodoResponse> todos = getTodos(getTeamUserIds(teamId));
 
         long todoCount = 0L;
         Map<Status, Long> statusTodoCount = new HashMap<>();
@@ -107,5 +77,51 @@ public class TeamReportService {
                 , userTodoCount
                 , todoCount > 0 ? todoCompletionTime / todoCount : null
         );
+    }
+
+    private void validate(final TeamPerformanceReportRequest teamPerformanceReport) {
+        Long teamId = teamPerformanceReport.getTeamId();
+
+        if (teamId == null) {
+            throw new BadRequestException("Не задан id команды");
+        }
+
+        if (teamPerformanceReport.getPeriodBeg().isAfter(teamPerformanceReport.getPeriodEnd())) {
+            throw new BadRequestException(String.format("Дата начала периода '%s' превышает дату окончания периода '%s'",
+                    teamPerformanceReport.getPeriodBeg(),
+                    teamPerformanceReport.getPeriodEnd()));
+        }
+
+        List<Long> teamUsers = teamService.getTeamUsers(teamId);
+
+        if (teamUsers == null || teamUsers.isEmpty()) {
+            throw new TeamByIdNotFoundException(teamId);
+        }
+    }
+
+    private String getTeamUserIds(final long teamId) {
+        StringBuilder params = new StringBuilder();
+        for (Long userId: teamService.getTeamUsers(teamId)) {
+            params.append(params.toString().isBlank() ? "?" : "&").append("userId=").append(userId.toString());
+        }
+
+        return params.toString();
+    }
+
+    private List<TodoResponse> getTodos(String teamUserIds) {
+        List<TodoResponse> todos;
+        if (teamUserIds.isBlank()) {
+            todos = new ArrayList<>();
+        } else {
+            todos = restClient
+                    .get()
+                    .uri("/api/v1/todo/listByUserIds/" + teamUserIds)
+                    .header("Authorization", "Basic " + new String(Base64.getEncoder().encode((SecurityContextHolder.getContext().getAuthentication().getName() + ":").getBytes(StandardCharsets.US_ASCII))))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<>() {
+                    });
+        }
+
+        return todos;
     }
 }

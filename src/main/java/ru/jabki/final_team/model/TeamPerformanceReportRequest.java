@@ -9,7 +9,7 @@ import java.time.LocalDate;
 @Data
 @Builder
 @AllArgsConstructor
-public class TeamPerformanceReport {
+public class TeamPerformanceReportRequest {
     private Long teamId;
     private LocalDate periodBeg;
     private LocalDate periodEnd;

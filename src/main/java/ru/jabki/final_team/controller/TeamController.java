@@ -30,13 +30,13 @@ public class TeamController {
         return teamService.create(team);
     }
 
-    @PostMapping("/addUser/")
+    @PostMapping("/user/add/")
     @Operation(summary = "Добавить пользователя в команду")
     public TeamResponse addUser(@RequestBody final TeamUser teamUser) {
         return teamService.addUser(teamUser);
     }
 
-    @DeleteMapping("/deleteUser/")
+    @DeleteMapping("/user/delete/")
     @Operation(summary = "Удаление пользователя из команды")
     @ResponseBody
     public Map<String, Boolean> delete(TeamUser teamUser) {
@@ -44,7 +44,7 @@ public class TeamController {
         return Collections.singletonMap("success", true);
     }
 
-    @GetMapping("/todos/{id}")
+    @GetMapping("/{id}/todos")
     @Operation(summary = "Получить задачи команды")
     public List<TodoResponse> getTodosByTeamId(@PathVariable("id") Long id) {
         return externalTodoService.getTodosByTeamId(id);
