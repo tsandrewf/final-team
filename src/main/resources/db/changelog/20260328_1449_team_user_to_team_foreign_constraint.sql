@@ -1,0 +1,1 @@
+ALTER TABLE final_team.team_user ADD CONSTRAINT foreignKeyTeamUserToTeam FOREIGN KEY (team_id) REFERENCES final_team.team (id);

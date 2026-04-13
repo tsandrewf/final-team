@@ -1,0 +1,1 @@
+ALTER TABLE final_team.team ADD CONSTRAINT team_title_unique UNIQUE (title);
